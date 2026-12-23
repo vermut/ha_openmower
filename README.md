@@ -76,12 +76,26 @@ Verify that messages actually reach HA. In the MQTT integration listen for topic
 Additional resources
 ===
 
-[RPI MQTT monitor](https://github.com/2m/rpi-mqtt-monitor-docker)
+[rpimon](https://github.com/2m/rpimon)
 Nice way to get stats from the RPI into your HA. Install as a service/container on the RPI. In Mosquitto you add a bridge config for the messages.
 
 ![alt text](docs/image-7.png)
 
 Place the config file in /share/mosquitto in your HA and set active to true, remember to do it IN the HA container if you run like that.
+
+> [!WARNING]
+> Use the IP address of the mower in the bridge config, not `openmower.local`, and give the mower a fixed IP (DHCP reservation) in your router.
+>
+> When the mower is powered off, e.g. for the winter, Mosquitto keeps retrying the bridge. If the `.local` name can't be resolved, each lookup can block the whole broker for several seconds, which delays every MQTT device in your home (Zigbee2MQTT sensors, lights, ...). With an IP address the retries fail without blocking the broker.
+
+```
+connection openmower-to-homeassistant
+# IP of your mower, not openmower.local
+address 10.2.3.5:1883
+bridge_protocol_version mqttv50
+topic # in 0 rpimon/ rpimon/
+topic # in 0 homeassistant/ homeassistant/
+```
 
 **HA built in GIT integration**
 
